@@ -4,7 +4,7 @@
 
 | Goal | What to keep or change |
 | --- | --- |
-| Backend only | Keep `convex/`, the package manifests and the backend test command. The backend has no imports from React screens. Remove the UI entry, examples, Vite build and UI dependencies when they are no longer used. Keep Vite for the test harness. |
+| Backend only | Keep `convex/` and the package manifests. Run `npm ci` and `npm run check:backend` to check the backend in isolation. The backend has no imports from React screens. Remove the UI entry, examples, Vite build and UI dependencies when they are no longer used. Keep Vite for the test harness. |
 | Chat inside an existing record | Use [ChatView](../src/screens/InboxConversation.tsx) with the results of `api.inbox.conversation` and `api.inbox.overview` as `c` and `viewer`. Supply `onClose` and a container with a definite height. |
 | List and chat | Use `InboxScreen` without props for local selection. Pass `conversationId` and `onConversationChange` together for host routing. Use `allowTemplates={false}` to hide manual templates. |
 | Templates only | Mount `TemplatesScreen` or use `useTemplates` and `useTemplateActions` for a custom editor. Pass `id="new"` to `TemplateEditor` for a blank draft. |
@@ -20,7 +20,7 @@ For an existing Convex application, merge the tables and indexes in [schema.ts](
 
 [Access checks](../convex/lib/access.ts) expect the host identity to supply a verified email. Admins manage contacts, campaigns, templates and settings. Members can read staff data and reply in the inbox. Missing or unverified identities have no access. If you replace the identity key, also update `grantForEmail` and the stored actor used to recheck permissions before dispatch. The UI's `isAdmin` prop only controls presentation.
 
-The module assumes one trusted team. If the host has separate customer workspaces, scope every query, mutation, job, storage lookup, credential and webhook to the workspace before sharing a backend. Enforce access to uploaded storage IDs before reusing these handlers with unrelated private files.
+The module assumes one trusted team sharing chat history, one WhatsApp Business account and one sending number per backend. If the host has separate customer workspaces, scope every query, mutation, job, storage lookup, credential and webhook to the workspace before sharing a backend. Enforce access to uploaded storage IDs before reusing these handlers with unrelated private files.
 
 ### Server configuration
 
@@ -84,3 +84,15 @@ The server rejects stale previews and rechecks recipients before dispatch. The d
 Use `api.settings.account`, `accountEvents` and `webhookFailures` to inspect account health and delivery issues. Signed payloads that fail ingestion are stored for the internal `whatsapp/webhook:reprocessFailure` mutation. These records may contain personal data. Define retention for messages, raw webhook failures, audit logs and media in the host. Removing a draft or chat leaves potentially shared files in storage.
 
 The inbox list is paginated. Chat search filters loaded pages, and the thread view loads the latest 200 messages. Campaign planning, contact selection and recipient lists assume modest volumes. Add pagination and staged recipient creation before using large lists. For changes to behavior, start with the [offline tests](../convex/tests) and run `npm run check`.
+
+## Module reference
+
+| Area | Included | Start here |
+| --- | --- | --- |
+| Inbox | Conversation pagination, search, unread counts, quotes, reactions, files, voice recording and playback, stickers, contact cards, locations, interactive replies, optional read and typing signals, blocking and delivery timelines | [InboxScreen](../src/screens/Inbox.tsx) · [ChatView](../src/screens/InboxConversation.tsx) · [inbox functions](../convex/inbox.ts) |
+| Templates | Create, validate, preview, submit, edit, import and review marketing and utility templates. Text, media and location headers, footers, custom fields, buttons, carousels, Flows, expiry and quality updates | [editor](../src/screens/TemplateEditor.tsx) · [template functions](../convex/templates.ts) |
+| Campaigns | Test sends, all or selected contacts, failed audiences, personalized previews, scheduling, expiry, pause, cancel, retry and uncertain-send review | [send wizard](../src/screens/Send.tsx) · [workers](../convex/campaigns.ts) |
+| Reports | Campaign progress, per-message events, template spend and engagement by product, benchmarks and comparisons when data is available | [report](../src/screens/CampaignReport.tsx) · [metrics](../convex/lib/templateMetrics.ts) |
+| Webhooks | Verification, signatures, account and phone filtering, inbound media, duplicate suppression, status ordering, recovery, hidden identifiers, marketing preferences and template changes | [HTTP routes](../convex/http.ts) · [ingestion](../convex/whatsapp/webhook.ts) |
+| Account | Test-mode switch, test-number list, display name and number quality, account events and alerts | [optional settings panels](../src/screens/Settings.tsx) · [settings functions](../convex/settings.ts) |
+| Dispatch | Shared send checks, Cloud API, optional Marketing Messages API, opt-outs, service windows, attempt tracking and delivery reconciliation | [sender](../convex/whatsapp/send.ts) · [delivery](../convex/lib/delivery.ts) |
