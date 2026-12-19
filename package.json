@@ -1,0 +1,38 @@
+{
+  "name": "whatsapp-convex-starter",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p convex && tsc -p tsconfig.json",
+    "build": "vite build",
+    "test": "vitest run --root convex",
+    "check": "npm run typecheck && npm test && npm run build && node scripts/check-ui.mjs",
+    "check:backend": "tsc -p convex && npm test"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "convex-test": "^0.0.75",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "convex": "^1.51.0",
+    "lucide-react": "^1.86.0",
+    "ogg-opus-decoder": "^1.7.5",
+    "opus-recorder": "^8.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "allowScripts": {
+    "esbuild@0.27.0": true
+  },
+  "description": "Cloneable WhatsApp Business API modules for Convex and React"
+}

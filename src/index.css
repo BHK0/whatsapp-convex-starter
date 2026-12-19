@@ -1,0 +1,490 @@
+@import "tailwindcss" source(none);
+@source "./";
+
+/* Use cool white surfaces and jade for actions. Brass is reserved for test mode. */
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --color-paper: #f5f7f6;
+  --color-surface: #ffffff;
+  --color-sunk: #eff3f1;
+  --color-line: #e1e8e4;
+  --color-line-strong: #c4d1ca;
+  --color-ink: #142722;
+  --color-ink-2: #384d45;
+  --color-muted: #54675e;
+
+  --color-pine: #086853;
+  --color-pine-deep: #084c3e;
+  --color-pine-soft: #dff2e9;
+  /* text on a pine background, and pine-coloured text on pine-soft */
+  --color-on-pine: #ffffff;
+  --color-pine-ink: #084c3e;
+  --color-rail: #102d25;
+  --color-rail-text: #bbd5c9;
+  --color-rail-active: #20493d;
+  --color-brass: #a87f2f;
+  --color-brass-soft: #f3e9d2;
+  --color-brass-ink: #5e430f;
+
+  /* states */
+  --color-ok: #2c7a4b;
+  --color-ok-soft: #e1f1e6;
+  --color-no: #a6423d;
+  --color-no-soft: #f7e3e1;
+  --color-wait: #66716d;
+  --color-wait-soft: #eceeec;
+  --color-info: #2d5b8a;
+  --color-info-soft: #e3ecf6;
+  --color-warn: #8a5a10;
+  --color-warn-soft: #f8ebd3;
+  --color-odd: #6d4f93;
+  --color-odd-soft: #efe8f6;
+  --color-read-soft: #cfe5f7;
+  --color-read-ink: #0b5c94;
+  --color-blocked-soft: #e3e6e4;
+  --color-blocked-ink: #4c5551;
+  /* solid fills under white text (buttons, toasts); they keep their depth in both themes */
+  --color-ok-solid: #2c7a4b;
+  --color-no-solid: #a6423d;
+  --color-no-solid-deep: #8d3632;
+  --color-toast: #142722;
+  --color-scrim: rgb(10 22 18 / 0.4);
+  --color-skeleton-hi: #f4f6f2;
+
+  /* Sending pipeline: neutral while waiting, one blue getting stronger as it moves
+     sent -> delivered -> read, then the problems. Counters and bar segments share these. */
+  --color-st-queued: #d3dad2;
+  --color-st-sending: #9fa9a3;
+  --color-st-sent: #a8c4e3;
+  --color-st-delivered: #5689c2;
+  --color-st-read: #1f4f8a;
+  --color-st-failed: #b23b35;
+  --color-st-blocked: #5f6864;
+  --color-st-uncertain: #d4962a;
+
+  /* The chats page looks like WhatsApp itself: its greens, greys, wallpaper and bubbles */
+  --color-chat: #efeae2;
+  --color-bubble-out: #d9fdd3;
+  --color-bubble-in: #ffffff;
+  --color-wa: #1daa61;
+  --color-wa-deep: #008069;
+  --color-wa-ink: #111b21;
+  --color-wa-2: #667781;
+  --color-wa-3: #8696a0;
+  --color-wa-line: #e9edef;
+  --color-wa-field: #f0f2f5;
+  --color-wa-hover: #f5f6f6;
+  --color-wa-chip: #d9fdd3;
+  --color-wa-chip-ink: #15603e;
+  --color-wa-tick: #53bdeb;
+  --color-wa-link: #027eb5;
+  --color-on-wa: #ffffff;
+  --color-wa-panel: #ffffff;
+  --color-wa-header: #ffffff;
+  --color-wa-menu: #ffffff;
+  --color-wa-pill: #ffffff;
+  --color-wa-composer: #ffffff;
+  --color-wa-backdrop: #f7f5f3;
+  --color-wa-icon: #54656f;
+  --color-wa-ink-2: #3b4a54;
+  --color-wa-field-hover: #e7eaed;
+  --color-wa-danger: #c4002c;
+  --color-wa-danger-soft: #fdecef;
+  --color-wa-ok: #0f7a4d;
+  --color-wa-read: #1a8fd6;
+  --color-wa-disabled: #a9b4ba;
+  --color-wa-avatar: #dfe5e7;
+  --color-wa-avatar-fg: #ffffff;
+  --color-wa-tint: rgb(17 27 33 / 0.06);
+  --color-wa-rule: rgb(17 27 33 / 0.1);
+  --color-wa-rule-strong: rgb(17 27 33 / 0.2);
+  --color-wa-track: rgb(17 27 33 / 0.22);
+  --color-wa-held: #eef0ee;
+  --color-wa-held-line: #9aa39e;
+  --color-wa-quote-own: #06cf9c;
+  --color-wa-quote-own-ink: #04866a;
+  --color-wa-quote-in: #53bdeb;
+  --color-wa-quote-in-ink: #1a7fb0;
+  /* sender names, one colour each, as in a WhatsApp group */
+  --color-wa-name-0: #0b7a5c;
+  --color-wa-name-1: #1f6fb2;
+  --color-wa-name-2: #a3408f;
+  --color-wa-name-3: #b05a12;
+  --color-wa-name-4: #6a4fb3;
+  --color-wa-name-5: #b23b55;
+
+  --radius-card: 1rem;
+  --radius-sheet: 1.5rem;
+}
+
+/* `dark:` follows the app's own switch, not the system setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Dark theme (set data-theme="dark" on the document element) ----------
+   Same names, night values: every utility reads these variables, so screens need no dark: classes. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-paper: #0e1513;
+  --color-surface: #151e1b;
+  --color-sunk: #1b2622;
+  --color-line: #26332e;
+  --color-line-strong: #3a4a43;
+  --color-ink: #e4ece8;
+  --color-ink-2: #b6c4bd;
+  --color-muted: #a9bbb3;
+
+  --color-pine: #34b48d;
+  --color-pine-deep: #4cc79f;
+  --color-pine-soft: #16362d;
+  --color-on-pine: #04241b;
+  --color-pine-ink: #8fdcbf;
+  --color-rail: #0f211c;
+  --color-rail-text: #a9c3b8;
+  --color-rail-active: #1a3a30;
+  --color-brass: #d4a650;
+  --color-brass-soft: #362c16;
+  --color-brass-ink: #ecd29a;
+
+  --color-ok: #5cc08a;
+  --color-ok-soft: #16302a;
+  --color-no: #f0857c;
+  --color-no-soft: #3a1f1d;
+  --color-wait: #a3aca8;
+  --color-wait-soft: #232b28;
+  --color-info: #8db8e6;
+  --color-info-soft: #1a2a3b;
+  --color-warn: #e2ad5f;
+  --color-warn-soft: #362a15;
+  --color-odd: #bea3e3;
+  --color-odd-soft: #2a2239;
+  --color-read-soft: #17344f;
+  --color-read-ink: #9ccbf2;
+  --color-blocked-soft: #262d2a;
+  --color-blocked-ink: #b3bcb8;
+  --color-ok-solid: #2c7a4b;
+  --color-no-solid: #b0443e;
+  --color-no-solid-deep: #c55850;
+  --color-toast: #2a3833;
+  --color-scrim: rgb(0 0 0 / 0.6);
+  --color-wa-flash: rgb(233 237 239 / 0.12);
+  --color-skeleton-hi: #24302c;
+
+  --color-st-queued: #33403b;
+  --color-st-sending: #6b7772;
+  --color-st-sent: #5b7fa8;
+  --color-st-delivered: #6f9fd6;
+  --color-st-read: #a9cdf5;
+  --color-st-failed: #e0675e;
+  --color-st-blocked: #8a9590;
+  --color-st-uncertain: #dba246;
+
+  /* WhatsApp's own dark theme */
+  --color-chat: #0b141a;
+  --color-bubble-out: #005c4b;
+  --color-bubble-in: #202c33;
+  --color-wa: #21c063;
+  --color-wa-deep: #00a884;
+  --color-wa-ink: #e9edef;
+  --color-wa-2: #8696a0;
+  --color-wa-3: #8696a0;
+  --color-wa-line: #222d34;
+  --color-wa-field: #202c33;
+  --color-wa-hover: #182229;
+  --color-wa-chip: #0a332c;
+  --color-wa-chip-ink: #7ae3a5;
+  --color-wa-tick: #53bdeb;
+  --color-wa-link: #53bdeb;
+  --color-on-wa: #111b21;
+  --color-wa-panel: #111b21;
+  --color-wa-header: #202c33;
+  --color-wa-menu: #233138;
+  --color-wa-pill: #182229;
+  --color-wa-composer: #2a3942;
+  --color-wa-backdrop: #222e35;
+  --color-wa-icon: #aebac1;
+  --color-wa-ink-2: #d1d7db;
+  --color-wa-field-hover: #2a3942;
+  --color-wa-danger: #f15c6d;
+  --color-wa-danger-soft: #3a1f25;
+  --color-wa-ok: #21c063;
+  --color-wa-read: #53bdeb;
+  --color-wa-disabled: #3b4a54;
+  --color-wa-avatar: #6a7175;
+  --color-wa-avatar-fg: #cfd4d6;
+  --color-wa-tint: rgb(0 0 0 / 0.2);
+  --color-wa-rule: rgb(233 237 239 / 0.12);
+  --color-wa-rule-strong: rgb(233 237 239 / 0.24);
+  --color-wa-track: rgb(233 237 239 / 0.25);
+  --color-wa-held: #1a2328;
+  --color-wa-held-line: #56656d;
+  --color-wa-quote-own: #06cf9c;
+  --color-wa-quote-own-ink: #06cf9c;
+  --color-wa-quote-in: #53bdeb;
+  --color-wa-quote-in-ink: #53bdeb;
+  --color-wa-name-0: #25d366;
+  --color-wa-name-1: #53bdeb;
+  --color-wa-name-2: #ff72a1;
+  --color-wa-name-3: #ffbc38;
+  --color-wa-name-4: #a791ff;
+  --color-wa-name-5: #fc9775;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100dvh;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-pine-soft);
+    color: var(--color-pine-ink);
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+  /* numbers and phones read left to right inside Arabic text */
+  .num {
+    unicode-bidi: isolate;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-xl border border-line-strong bg-surface px-3.5 text-[16px] text-ink placeholder:text-muted/60;
+    min-height: 48px;
+  }
+  .field:focus {
+    @apply border-pine outline-none ring-2 ring-pine/15;
+  }
+  @media (max-width: 63.99rem) {
+    textarea.field { resize: none; }
+  }
+  textarea.field {
+    @apply py-3 leading-7;
+  }
+  /* selects get the app's own chevron (on the end side, left in RTL) instead of the browser arrow */
+  select.field {
+    appearance: none;
+    padding-inline-end: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f6e68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 0.9rem center;
+    background-size: 20px 20px;
+  }
+  .field:disabled {
+    @apply border-line bg-sunk/60 text-ink-2;
+  }
+  textarea.field:disabled {
+    background-color: transparent;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink-2;
+  }
+  .hint {
+    @apply mt-1 text-[15px] leading-6 text-ink-2;
+  }
+  .section-title {
+    @apply text-base font-semibold text-ink;
+  }
+  .page-title {
+    @apply text-2xl leading-8 font-bold text-ink sm:text-3xl sm:leading-10;
+    overflow-wrap: anywhere;
+  }
+  .workspace-list {
+    @apply divide-y divide-line rounded-card border border-line bg-surface;
+  }
+  .workspace-list > li:first-child > :is(a, button) {
+    border-start-start-radius: var(--radius-card);
+    border-start-end-radius: var(--radius-card);
+  }
+  .workspace-list > li:last-child > :is(a, button) {
+    border-end-start-radius: var(--radius-card);
+    border-end-end-radius: var(--radius-card);
+  }
+  .workspace-search {
+    @apply w-full rounded-full border border-transparent bg-sunk py-2 ps-12 pe-4 text-base text-ink placeholder:text-muted;
+    min-height: 48px;
+  }
+  .workspace-search:focus {
+    @apply border-pine outline-none ring-2 ring-pine/15;
+  }
+}
+
+/* Desktop: body text never below 15px (the phone keeps its compact sizes). Unlayered on
+   purpose so it wins over the utility layer. */
+@media (min-width: 1024px) {
+  .text-\[13px\],
+  .text-\[14px\],
+  .text-sm {
+    font-size: 15px;
+  }
+  .text-\[12px\] {
+    font-size: 13px;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+.anim-sheet {
+  animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.anim-fade {
+  animation: fade-in 160ms ease-out;
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-sunk) 25%, var(--color-skeleton-hi) 50%, var(--color-sunk) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 0.5rem;
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- The chats page: WhatsApp's look ---------- */
+.wa {
+  /* the phone's own font, as WhatsApp uses */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans Arabic", Arial, sans-serif;
+  color: var(--color-wa-ink);
+}
+.wa-wallpaper {
+  background-color: var(--color-chat);
+  background-image: url("./assets/chat-doodle.svg");
+  background-size: 330px 330px;
+}
+[data-theme="dark"] .wa-wallpaper {
+  background-image: url("./assets/chat-doodle-dark.svg");
+}
+/* the seek bar of a voice message; --p is how much has played (0 to 100) */
+.wa-range {
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  /* iPhones dim a disabled input; the bar only waits for its sound, so it keeps its look */
+  opacity: 1;
+}
+.wa-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-wa) calc(var(--p, 0) * 1%), var(--color-wa-track) calc(var(--p, 0) * 1%));
+}
+.wa-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-wa) calc(var(--p, 0) * 1%), var(--color-wa-track) calc(var(--p, 0) * 1%));
+}
+.wa-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--color-wa);
+}
+.wa-range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-wa);
+}
+@keyframes wa-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.anim-pop {
+  animation: wa-pop 120ms ease-out;
+}
+/* a message jumped to from a quote lights up for a moment */
+@keyframes wa-flash {
+  0%,
+  40% {
+    background-color: var(--color-wa-flash, rgba(11, 20, 26, 0.13));
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.wa-flash {
+  animation: wa-flash 1.6s ease-out;
+}
+/* holding a message opens its menu: no text selection or system callout on touch screens */
+.wa-msg {
+  -webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+  .wa-msg {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
