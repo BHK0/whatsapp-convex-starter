@@ -24,6 +24,25 @@ it("fails closed without a verified, allowlisted identity and restricts administ
   expect((await admin.query(api.settings.get, {})).testRecipients.map(x => x.phone)).toEqual([TEST_NUMBER, "447700900123"]);
 });
 
+it("prevents a stale settings sheet from restoring a test recipient another admin removed", async () => {
+  const t = newT();
+  const { as: admin } = await signIn(t, ADMIN);
+  const { as: member } = await signIn(t, MEMBER);
+  const secondary = "12025550123";
+  await admin.mutation(api.settings.setTestRecipients, { phones: [secondary], previous: [TEST_NUMBER] });
+  const before = await admin.query(api.settings.get, {});
+  const previous = before.testRecipients.map(r => r.phone);
+  expect(previous).toEqual([TEST_NUMBER, secondary]);
+  await expect(member.mutation(api.settings.setTestRecipients, { phones: [] })).rejects.toThrow();
+  await admin.mutation(api.settings.setTestRecipients, { phones: [], previous });
+  await expect(admin.mutation(api.settings.setTestRecipients, { phones: [secondary], previous })).rejects.toThrow();
+  expect((await admin.query(api.settings.get, {})).testRecipients).toEqual([{ phone: TEST_NUMBER }]);
+  expect(await admin.mutation(api.settings.setTestMode, { on: false, confirmPhrase: before.testModeOffPhrase }))
+    .toMatchObject({ testMode: false });
+  expect(await admin.mutation(api.settings.setTestMode, { on: true }))
+    .toMatchObject({ testMode: true, pausedCampaigns: 0, cancelledMessages: 0, inFlight: 0 });
+});
+
 it("upserts by international phone and links an existing conversation without opening a service window", async () => {
   const t = newT();
   const { as: admin } = await signIn(t, ADMIN);

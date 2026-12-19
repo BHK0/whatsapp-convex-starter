@@ -95,6 +95,8 @@ export const get = query({
     const testMode = isTestModeOn(settings?.testMode);
     return {
       role: me.role,
+      testModeOffPhrase: me.role === "admin" ? TEST_MODE_OFF_PHRASE : undefined,
+      maxTestRecipients: MAX_TEST_RECIPIENTS,
       testMode,
       testRecipientMasked: numbers.length ? maskPhone(numbers[0]) : undefined,
       testRecipients: me.role === "admin" ? numbers.map(phone => ({ phone })) : [],
@@ -106,8 +108,8 @@ export const get = query({
 
 /** Replace the optional test list in one transaction. The primary always comes from the server. */
 export const setTestRecipients = mutation({
-  args: { phones: v.array(v.string()) },
-  handler: async (ctx, { phones }) => {
+  args: { phones: v.array(v.string()), previous: v.optional(v.array(v.string())) },
+  handler: async (ctx, { phones, previous }) => {
     const me = await requireAdmin(ctx);
     const primary = normalizeTestRecipient(process.env.WHATSAPP_TEST_RECIPIENT);
     if (!primary) throw userError("اضبط رقم التجربة الأساسي أولاً");
@@ -119,6 +121,12 @@ export const setTestRecipients = mutation({
     }
     if (numbers.size >= MAX_TEST_RECIPIENTS) throw userError("تجاوزت الحد الأعلى لأرقام التجربة");
     const settings = await ensureSettings(ctx);
+    if (previous) {
+      const current = testRecipientSet(primary, settings.extraTestRecipients);
+      if (previous.length !== current.length || previous.some((n, i) => current[i] !== n)) {
+        throw userError("تغيّرت أرقام التجربة. أغلق النافذة وراجع القائمة الجديدة قبل الحفظ");
+      }
+    }
     await ctx.db.patch(settings._id, { extraTestRecipients: [...numbers] });
     await audit(ctx, me.email, "test.recipients", String(numbers.size));
   },
@@ -213,7 +221,7 @@ export const setTestMode = mutation({
       const r = await stopLiveSends(ctx);
       const inFlight = await inFlightLive(ctx);
       await audit(ctx, me.email, "testMode.on", `أُوقفت ${r.pausedCampaigns} حملة وأُلغيت ${r.cancelledMessages} رسالة؛ ${inFlight} أُذن بإرسالها قبل التفعيل وقد تكون في الطريق`);
-      return { testMode: true, ...r, inFlight };
+      return { testMode: true as const, ...r, inFlight };
     }
     if (confirmPhrase !== TEST_MODE_OFF_PHRASE) {
       throw userError(`لإيقاف وضع التجربة اكتب العبارة بالضبط: ${TEST_MODE_OFF_PHRASE}`);
@@ -226,7 +234,7 @@ export const setTestMode = mutation({
       }
     }
     await audit(ctx, me.email, "testMode.off", "إيقاف وضع التجربة: الإرسال للمستلمين الفعليين صار ممكناً");
-    return { testMode: false };
+    return { testMode: false as const };
   },
 });
 

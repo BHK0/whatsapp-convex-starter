@@ -18,6 +18,7 @@ Use this repository as a template for a new application or copy the pieces into 
 | Campaigns | Test sends, all or selected contacts, failed audiences, personalized previews, scheduling, expiry, pause, cancel, retry and uncertain-send review | [send wizard](src/screens/Send.tsx) · [workers](convex/campaigns.ts) |
 | Reports | Campaign progress, per-message events, template spend and engagement by product, benchmarks and comparisons when data is available | [report](src/screens/CampaignReport.tsx) · [metrics](convex/lib/templateMetrics.ts) |
 | Webhooks | Verification, signatures, account and phone filtering, inbound media, duplicate suppression, status ordering, recovery, hidden identifiers, marketing preferences and template changes | [HTTP routes](convex/http.ts) · [ingestion](convex/whatsapp/webhook.ts) |
+| Account | Test-mode switch, test-number list, display name and number quality, account events and alerts | [optional settings panels](src/screens/Settings.tsx) · [settings functions](convex/settings.ts) |
 | Dispatch | Shared send checks, Cloud API, optional Marketing Messages API, opt-outs, service windows, attempt tracking and delivery reconciliation | [sender](convex/whatsapp/send.ts) · [delivery](convex/lib/delivery.ts) |
 
 ## Where your business rules belong

@@ -12,3 +12,4 @@ export { ToastProvider, useToast } from "./components/toast";
 export type { ActionItem } from "./components/MessageActions";
 export type { Contact, Conversation, Message, Template, TemplateInput, Campaign, SendOutcome } from "./lib/types";
 export { ChatView, type ChatViewProps, type ChatExtensions } from "./screens/InboxConversation";
+export { TestModePanel, WhatsAppAccountPanel } from "./screens/Settings";

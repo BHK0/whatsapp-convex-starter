@@ -441,6 +441,7 @@ export function ConfirmSheet({
   confirmLabel,
   danger,
   phrase,
+  disabled,
   onConfirm,
   children,
 }: {
@@ -451,6 +452,7 @@ export function ConfirmSheet({
   confirmLabel: string;
   danger?: boolean;
   phrase?: string;
+  disabled?: boolean;
   onConfirm: (typed: string) => Promise<unknown> | void;
   children?: ReactNode;
 }) {
@@ -470,7 +472,7 @@ export function ConfirmSheet({
           <Button
             variant={danger ? "dangerSolid" : "primary"}
             className="flex-1"
-            disabled={!ok}
+            disabled={disabled || !ok}
             busy={busy}
             onClick={async () => {
               setBusy(true);

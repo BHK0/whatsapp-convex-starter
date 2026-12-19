@@ -9,6 +9,7 @@
 | List and chat | Use `InboxScreen` without props for local selection. Pass `conversationId` and `onConversationChange` together for host routing. Use `allowTemplates={false}` to hide manual templates. |
 | Templates only | Mount `TemplatesScreen` or use `useTemplates` and `useTemplateActions` for a custom editor. Pass `id="new"` to `TemplateEditor` for a blank draft. |
 | Campaigns | Connect `SendScreen.onOpenCampaign` to `CampaignScreen`. Remount the wizard for a new initial selection. Review the personalized preview before starting. |
+| Account controls | Mount either [TestModePanel or WhatsAppAccountPanel](../src/screens/Settings.tsx) independently. Members can see the test-mode indicator. Only admins can change the mode, manage additional test numbers and see account events. |
 | Remove a screen | Remove its export in [src/index.ts](../src/index.ts) and its references in the example and UI smoke test. Import the remaining screens directly. The backend and browser components are separate. |
 
 The React components expect an authenticated Convex provider and [ToastProvider](../src/components/toast.tsx). Import [index.css](../src/index.css) once for direct screen imports. The main entry already imports it. The Tailwind stylesheet includes global base styles. Merge those with the host's base styles when embedding the screens. Set the document direction to RTL for Arabic dialogs and use `data-theme="dark"` on the document element for dark mode. [vite.config.ts](../vite.config.ts) shows the voice decoder and Tailwind setup.
@@ -52,7 +53,7 @@ const contactId = await client.mutation(api.contacts.upsert, {
 const conversationId = await client.mutation(api.contacts.open, { contactId });
 ```
 
-Opening a conversation never creates an inbound service window. Use an approved template to start a conversation. A contact marked `isTest` is excluded from live campaigns. Test mode uses the configured phone allowlist. Add a matching contact for each number to include it in a test campaign. A single `api.campaigns.testSend` can instead use the primary test number and a `sampleName`.
+Opening a conversation never creates an inbound service window. Use an approved template to start a conversation. A contact marked `isTest` is excluded from live campaigns. Test mode uses the configured phone allowlist. The test panel manages the allowlist only. Add a matching contact for each number to include it in a test campaign. A single `api.campaigns.testSend` can instead use the primary test number and a `sampleName`.
 
 For a live selection, resolve your own filters to contact IDs. Use the same arguments for preview and start, including the start and expiry timestamps in UTC milliseconds if present. The host should show the preview and collect confirmation in separate user actions.
 

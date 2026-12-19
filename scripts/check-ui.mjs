@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as ui from "../dist/whatsapp.js";
 
-for (const entry of ["ChatView", "InboxScreen", "SendScreen", "CampaignScreen", "TemplatesScreen", "TemplateEditor"]) {
+for (const entry of ["ChatView", "InboxScreen", "SendScreen", "CampaignScreen", "TemplatesScreen", "TemplateEditor", "TestModePanel", "WhatsAppAccountPanel"]) {
   assert.equal(typeof ui[entry], "function", entry);
 }
 
