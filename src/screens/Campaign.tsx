@@ -362,7 +362,7 @@ export function CampaignScreen({ id, isAdmin, onBack, onOpenTemplate }: Campaign
                 </span>
                 <div className="min-w-0 flex-1">
                   <h2 id="uncertain-title" className="text-[17px] font-bold text-ink">
-                    نتيجة الإرسال غير معروفة: <span className="num">{k.uncertain}</span>
+                    نتيجة الإرسال غير مؤكدة: <span className="num">{k.uncertain}</span>
                   </h2>
                   <p className="mt-1 text-[15px] leading-6 text-ink-2">
                     لم يصلنا ردّ واتساب. قد تكون الرسائل وصلت، لذلك لن نعيد إرسالها تلقائيًا. تحقّق مع المستلمين إن أمكن.

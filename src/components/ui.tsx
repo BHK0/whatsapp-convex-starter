@@ -339,7 +339,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cx(
             "min-h-10 flex-1 rounded-lg px-2 text-[14px] transition-colors",
-            value === o.value ? "bg-pine font-semibold text-on-pine shadow-sm" : "text-ink-2",
+            value === o.value ? "bg-pine-soft font-semibold text-pine-ink ring-1 ring-pine ring-inset" : "text-ink-2",
           )}
         >
           {o.label}

@@ -119,7 +119,7 @@ export function HeaderEditor({
               onClick={() => pick(f)}
               className={cx(
                 "flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 text-[14px] transition-colors",
-                on ? "border-pine bg-pine font-semibold text-on-pine" : "border-line-strong bg-surface text-ink-2 hover:bg-sunk",
+                on ? "border-pine bg-pine-soft font-semibold text-pine-ink" : "border-line-strong bg-surface text-ink-2 hover:bg-sunk",
               )}
             >
               <Icon className="size-4 shrink-0" aria-hidden />
@@ -469,7 +469,10 @@ export function ButtonsEditor({
       })}
       {error && <p className="text-[13px] text-no">{error}</p>}
       {!full && (
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="إضافة زر">
+        <div className="grid grid-cols-2 gap-2 border-t border-line pt-3" role="group" aria-label="إضافة زر">
+          <p className="col-span-full flex items-center gap-1.5 text-[15px] font-semibold text-ink-2">
+            <Plus aria-hidden className="size-4 text-pine" />{buttons.length ? "إضافة زر آخر" : "إضافة زر"}
+          </p>
           {(["QUICK_REPLY", "URL", "PHONE_NUMBER", "COPY_CODE", "FLOW"] as const).map((k) => {
             const blocked = count(k) >= LIMIT[k] || (k === "COPY_CODE" && category !== "MARKETING");
             if (blocked) return null;

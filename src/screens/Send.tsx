@@ -614,8 +614,8 @@ function PastCampaigns({ onOpenCampaign }: Pick<SendScreenProps, "onOpenCampaign
                     <Badge tone={CAMPAIGN_STATUS_TONE[c.status]} dot>
                       {campaignState(c, CAMPAIGN_STATUS_LABEL[c.status])}
                     </Badge>
-                    {c.testMode && <Badge tone="brass">تجربة</Badge>}
-                    <CampaignProgress c={c} />
+                    {c.testMode && <span className="rounded-full border border-line-strong px-2 py-0.5 text-sm text-ink-2">تجربة</span>}
+                    <span className="basis-full"><CampaignProgress c={c} /></span>
                   </span>
                 </span>
                 <span className="max-w-[25%] shrink-0 text-xs text-muted">{formatStamp(c.status === "queued" ? c.scheduledAt ?? c.createdAt : c.createdAt)}</span>

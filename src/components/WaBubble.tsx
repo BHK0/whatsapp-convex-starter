@@ -198,7 +198,7 @@ export function WaBubble({
   time?: string;
   className?: string;
 }) {
-  const stamp = <span className="float-left mt-[7px] mr-3 -mb-[3px] text-xs leading-4 font-medium text-wa-ink-2">{time}</span>;
+  const stamp = <span className="mt-1 block text-left text-xs leading-4 font-medium text-wa-ink-2">{time}</span>;
   return (
     <div className={cx("wa max-w-[19rem] pr-2", className)}>
       <div className="relative flow-root rounded-lg rounded-tr-none bg-bubble-in px-[9px] pt-1.5 pb-2 shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]">

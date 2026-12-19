@@ -64,11 +64,11 @@ function Metrics({ rows, currency, days }: { rows: DailyMetric[]; currency?: str
         </div>
       )}
       {days !== "7" && <p className="mt-3 text-sm text-ink-2">القراءات والنقرات لآخر 7 أيام فقط. تعني علامة «—» أن الرقم غير متاح.</p>}
-      <ul className="mt-3 max-h-80 divide-y divide-line overflow-y-auto text-[15px] leading-6" aria-label="نتائج كل يوم بالتوقيت العالمي">
+      <ul className="mt-4 max-h-80 divide-y divide-line-strong overflow-y-auto rounded-xl border border-line-strong px-3.5 text-[15px] leading-6" aria-label="نتائج كل يوم بالتوقيت العالمي">
         {rows.map((day, i) => (
           <li key={i} className="space-y-3 py-3 tabular-nums">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 font-medium">
-              <span className="text-base font-semibold">إحصاءات يوم <bdi dir="rtl">{dateUTC.format(day.date)}</bdi></span>
+              <span className="w-full text-base font-semibold">يوم <bdi dir="rtl">{dateUTC.format(day.date)}</bdi> · كل الحملات</span>
               <span className="text-sm text-muted">{productName(day.product)}</span>
               {rows.length > 1 && (day.spent === undefined ? "التكلفة غير متاحة" : <Money value={day.spent} currency={currency} />)}
             </div>
@@ -113,7 +113,7 @@ export function CampaignReport({ templateId, marketing }: { templateId: string; 
           {report ? "تحديث" : "عرض الإحصاءات"}
         </Button>
       </div>
-      <p className="hint">أرقام واتساب لهذا القالب في كل الحملات، بالتوقيت العالمي. تتوفر القراءات والنقرات لمدة سبعة أيام فقط.</p>
+      <p className="hint">أداء القالب عبر كل الحملات بالتوقيت العالمي. تتوفر القراءات والنقرات لآخر 7 أيام.</p>
       {report && (
         <div className="mt-3">
           <Segmented label="الفترة" value={days} onChange={load}
