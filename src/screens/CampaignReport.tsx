@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChartNoAxesCombined, RefreshCw } from "lucide-react";
+import { ChartNoAxesCombined, ChevronDown, RefreshCw } from "lucide-react";
 import { useAction } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -51,50 +51,65 @@ function Money({ value, currency }: { value: number; currency?: string }) {
   );
 }
 
-function Metrics({ rows, currency, days }: { rows: DailyMetric[]; currency?: string; days: string }) {
+function Metrics({ report, days }: { report: TemplateReport; days: string }) {
+  const { days: rows, currency } = report;
   const cost = rows.filter(r => r.spent !== undefined);
+  const reportedDays = new Set(rows.map(r => r.date));
+  const partial = report.missing.length > 0 || reportedDays.size < Number(days);
   return (
     <>
-      {cost.length > 0 && (
-        <div className="mt-3 rounded-xl bg-sunk px-3.5 py-3">
-          <p className="text-[15px] text-ink-2">إنفاق القالب خلال {days === "7" ? "7 أيام" : days + " يومًا"}{cost.length !== rows.length && " · للأيام المتاحة فقط"}</p>
-          <p className="mt-1 text-2xl font-bold">
-            <Money currency={currency} value={cost.reduce((total, row) => total + row.spent!, 0)} />
-          </p>
+      <div className="mt-3 rounded-xl bg-sunk px-3.5 py-3">
+        <p className="text-[15px] font-medium text-ink-2">إجمالي البيانات المتاحة خلال {days === "7" ? "7 أيام" : days + " يومًا"} · كل الحملات</p>
+        <div className="my-3 flex flex-wrap items-center justify-between gap-2 border-b border-line-strong pb-3">
+          <span>{!partial && cost.length === rows.length ? "الإنفاق" : "الإنفاق المتاح"}</span>
+          <strong className="text-xl">{cost.length ? <Money currency={currency} value={cost.reduce((total, row) => total + row.spent!, 0)} /> : "—"}</strong>
         </div>
-      )}
-      {days !== "7" && <p className="mt-3 text-sm text-ink-2">القراءات والنقرات لآخر 7 أيام فقط. تعني علامة «—» أن الرقم غير متاح.</p>}
-      <ul className="mt-4 max-h-80 divide-y divide-line-strong overflow-y-auto rounded-xl border border-line-strong px-3.5 text-[15px] leading-6" aria-label="نتائج كل يوم بالتوقيت العالمي">
-        {rows.map((day, i) => (
-          <li key={i} className="space-y-3 py-3 tabular-nums">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-2 font-medium">
-              <span className="w-full text-base font-semibold">يوم <bdi dir="rtl">{dateUTC.format(day.date)}</bdi> · كل الحملات</span>
-              <span className="text-sm text-muted">{productName(day.product)}</span>
-              {rows.length > 1 && (day.spent === undefined ? "التكلفة غير متاحة" : <Money value={day.spent} currency={currency} />)}
+        <dl className="flex divide-x divide-line-strong text-center">
+          {(["sent", "delivered", "read"] as const).map(key => key === "read" && days !== "7" ? null : (
+            <div key={key} className="flex-1">
+              <dt className="text-base text-ink-2">{{ sent: "أُرسلت", delivered: "وصلت", read: "قُرئت" }[key]}</dt>
+              <dd className="text-xl font-semibold">{rows.every(r => r[key] !== undefined) ? rows.reduce((sum, r) => sum + r[key]!, 0) : "—"}</dd>
             </div>
-            <dl className="grid grid-cols-3 divide-x divide-line text-center">
-              {([["أُرسلت", day.sent], ["وصلت", day.delivered], ["قُرئت", day.read]] as const).map(([label, count]) => (
-                <div key={label}>
-                  <dt className="text-base font-medium text-ink-2">{label}</dt>
-                  <dd className="text-xl font-semibold">{count ?? "—"}</dd>
-                </div>
+          ))}
+        </dl>
+      </div>
+      {days !== "7" && <p className="mt-3 text-sm text-ink-2">القراءات والنقرات لآخر 7 أيام فقط. تعني علامة «—» أن الرقم غير متاح.</p>}
+      <details className="group mt-2">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-[15px] font-semibold text-pine-ink [&::-webkit-details-marker]:hidden">
+          التفاصيل اليومية ونقرات الأزرار <ChevronDown className="size-5 group-open:rotate-180" aria-hidden />
+        </summary>
+        <ul className="mt-1 max-h-80 divide-y divide-line-strong overflow-y-auto rounded-xl border border-line-strong px-3.5 text-[15px] leading-6" aria-label="نتائج كل يوم بالتوقيت العالمي">
+          {rows.map((day, i) => (
+            <li key={i} className="space-y-3 py-3 tabular-nums">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 font-medium">
+                <span className="w-full text-base font-semibold">يوم <bdi dir="rtl">{dateUTC.format(day.date)}</bdi> · كل الحملات</span>
+                <span className="text-sm text-muted">{productName(day.product)}</span>
+                {rows.length > 1 && (day.spent === undefined ? "التكلفة غير متاحة" : <Money value={day.spent} currency={currency} />)}
+              </div>
+              <dl className="grid grid-cols-3 divide-x divide-line text-center">
+                {([["أُرسلت", day.sent], ["وصلت", day.delivered], ["قُرئت", day.read]] as const).map(([label, count]) => (
+                  <div key={label}>
+                    <dt className="text-base font-medium text-ink-2">{label}</dt>
+                    <dd className="text-xl font-semibold">{count ?? "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+              {day.clicks.map(({ label, type, count }, index) => (
+                <p key={index} className="flex items-center justify-between gap-3 border-t border-line pt-2">
+                  <span className="min-w-0 break-words text-ink-2">{clicksLabel[type] ?? type} {label && <>«<bdi>{label}</bdi>»</>}</span>
+                  <strong className="text-lg">{count}</strong>
+                </p>
               ))}
-            </dl>
-            {day.clicks.map(({ label, type, count }, index) => (
-              <p key={index} className="flex items-center justify-between gap-3 border-t border-line pt-2">
-                <span className="min-w-0 break-words text-ink-2">{clicksLabel[type] ?? type} {label && <>«<bdi>{label}</bdi>»</>}</span>
-                <strong className="text-lg">{count}</strong>
-              </p>
-            ))}
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </details>
     </>
   );
 }
 
 /** Fetched on demand. The WABA reports template totals across all campaigns and senders. */
-export function CampaignReport({ templateId, marketing }: { templateId: string; marketing: boolean }) {
+export function CampaignReport({ title, templateId, marketing }: { title: string; templateId: string; marketing: boolean }) {
   const loadReport = useAction(api.whatsapp.graph.templateReport);
   const { busy, run } = useRun();
   const [days, setDays] = useState<"7" | "30" | "90">("7");
@@ -113,7 +128,7 @@ export function CampaignReport({ templateId, marketing }: { templateId: string; 
           {report ? "تحديث" : "عرض الإحصاءات"}
         </Button>
       </div>
-      <p className="hint">أداء القالب عبر كل الحملات بالتوقيت العالمي. تتوفر القراءات والنقرات لآخر 7 أيام.</p>
+      <p className="hint">قالب «<bdi>{title}</bdi>» · كل الحملات بالتوقيت العالمي</p>
       {report && (
         <div className="mt-3">
           <Segmented label="الفترة" value={days} onChange={load}
@@ -122,7 +137,7 @@ export function CampaignReport({ templateId, marketing }: { templateId: string; 
           {!!report.missing.length && <p className="mt-2 text-sm leading-6 text-warn">
             تعذّر جلب بيانات {report.missing.map(productName).join(" و")}. راجع صلاحيات الإحصاءات في مدير واتساب.
           </p>}
-          {report.days.length ? <Metrics days={days} rows={report.days} currency={report.currency} /> : (
+          {report.days.length ? <Metrics days={days} report={report} /> : (
             <p className="mt-3 text-sm text-muted">لا توجد نتائج متاحة لهذه الفترة.</p>
           )}
           {marketing && <Benchmarks report={report} />}

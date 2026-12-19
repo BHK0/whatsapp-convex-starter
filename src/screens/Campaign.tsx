@@ -421,14 +421,14 @@ export function CampaignScreen({ id, isAdmin, onBack, onOpenTemplate }: Campaign
               >
                 <span className="flex max-w-full items-center gap-1.5 text-[16px] leading-6 font-semibold text-ink">
                   <StateIcon state={s} className="size-5 shrink-0" />
-                  <span>{RECIPIENT_STATUS_LABEL[s]}</span>
+                  <span>{s === "sent" ? "بانتظار الوصول" : RECIPIENT_STATUS_LABEL[s]}</span>
                 </span>
                 <span className={cx("text-xl font-bold tabular-nums", s === "failed" ? "text-no" : s === "uncertain" || s === "held" ? "text-warn" : "text-ink")}>{k[s]}</span>
               </button>
             ))}
             </div>
           </section>
-          {isAdmin && tpl && <CampaignReport key={c.templateId} templateId={c.templateId} marketing={tpl.metaCategory === "MARKETING"} />}
+          {isAdmin && tpl && <CampaignReport title={tpl.title || tpl.name} key={c.templateId} templateId={c.templateId} marketing={tpl.metaCategory === "MARKETING"} />}
         </div>
 
         <section>

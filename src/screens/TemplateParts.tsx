@@ -397,6 +397,7 @@ export function ButtonsEditor({
               </Field>
             ) : (
               <div className="space-y-2">
+                {kind === "FLOW" && <p className="label">نص الزر</p>}
                 <input
                   className="field"
                   aria-label={`نص الزر ${i + 1}`}
@@ -436,8 +437,12 @@ export function ButtonsEditor({
                 )}
                 {kind === "FLOW" && (
                   <>
-                    <FlowPublisher onUse={id => put(i, { flowId: id, flowScreen: undefined })} />
-                    {btn.flowId && <p className="text-sm font-medium text-pine" role="status">النموذج المرتبط <bdi>{btn.flowId}</bdi></p>}
+                    {btn.flowId
+                      ? <p className="text-[15px] font-medium text-pine-ink" role="status">مرتبط بنموذج واتساب <bdi>{btn.flowId}</bdi></p>
+                      : <>
+                          <p className="text-[15px] font-medium text-warn" role="status">لم يُربط نموذج بهذا الزر بعد</p>
+                          <FlowPublisher onUse={id => put(i, { flowId: id, flowScreen: undefined })} />
+                        </>}
                     <details className="group space-y-3 text-[15px] leading-6 text-ink-2">
                       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-medium text-ink-2 [&::-webkit-details-marker]:hidden">ربط نموذج منشور وإعدادات متقدمة<ChevronDown aria-hidden className="size-5 group-open:rotate-180" /></summary>
                       <Field label="معرّف النموذج المنشور" hint="انسخه من قسم النماذج (Flows) في مدير واتساب.">
